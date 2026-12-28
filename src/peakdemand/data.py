@@ -59,14 +59,14 @@ def _read_frame(path: Path) -> pd.DataFrame:
     if not index.is_monotonic_increasing or not index.is_unique:
         raise ValueError(f"date-times must be unique and strictly increasing: {path}")
     if len(index) > 1:
-        gaps = np.diff(index.asi8)
-        if not np.all(gaps == HALF_HOUR.value):
+        gaps = index[1:] - index[:-1]
+        if not (gaps == HALF_HOUR).all():
             raise ValueError(f"date-times must be half-hourly in regular order: {path}")
 
     clean = frame.copy()
     for column in clean.columns:
         raw = clean[column]
-        if raw.dtype == object:
+        if not pd.api.types.is_numeric_dtype(raw):
             token = raw.astype(str).str.strip().str.lower()
             numeric = pd.to_numeric(token.where(~token.isin(MISSING_TOKENS)), errors="coerce")
             bad = numeric.isna() & ~token.isin(MISSING_TOKENS) & raw.notna()
