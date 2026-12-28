@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How many homes does it take to smooth a peak?</title>
+<meta name="description" content="Every home has a sharp electricity peak; a cable serves many homes. Choose a group size and clock model, and see how much peak demand per home is left in one cold week of London smart meter data.">
+<link rel="canonical" href="https://kursat6155.github.io/household-peak-demand/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="How many homes does it take to smooth a peak?">
+<meta property="og:description" content="Choose a group of homes and see the peak demand per home fall live. Real clocks share the evening; random clocks spread the peaks out.">
+<meta property="og:url" content="https://kursat6155.github.io/household-peak-demand/">
+<meta property="og:image" content="https://kursat6155.github.io/household-peak-demand/og.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M4 25h24M7 20l6-8 5 5 7-10' fill='none' stroke='%231558c0' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="js/app.mjs"></script>
+</head>
+<body>
+<main>
+  <header>
+    <h1>How many homes does it take to smooth a peak?</h1>
+    <p class="lead">One home has a sharp electricity peak. A cable serves many homes. How much of the peak is left per home?</p>
+  </header>
+
+  <p id="load-error" class="error" role="alert" hidden></p>
+
+  <section class="panel" aria-labelledby="controls-title">
+    <h2 id="controls-title" class="sr-only">Choose a group of homes</h2>
+    <div class="control-row">
+      <label for="homes">Homes in the group: <output id="homes-value" for="homes">100</output></label>
+      <input type="range" id="homes" min="0" max="13" step="1" value="9" aria-describedby="homes-hint">
+      <div class="ticks" aria-hidden="true">
+        <span>1</span><span>2</span><span>3</span><span>5</span><span>10</span><span>20</span><span>30</span><span>50</span><span>75</span><span>100</span><span>150</span><span>200</span><span>300</span><span>500</span>
+      </div>
+      <p id="homes-hint" class="hint">From one home to all 500 in the sample.</p>
+    </div>
+    <div class="control-row wrap">
+      <button id="pick" type="button">Pick other homes</button>
+      <fieldset class="switch">
+        <legend>Clocks</legend>
+        <label><input type="radio" name="clocks" value="real" checked><span>Real clocks</span></label>
+        <label><input type="radio" name="clocks" value="random"><span>Random clocks</span></label>
+      </fieldset>
+    </div>
+    <p id="mode-hint" class="hint">Real clocks: every home as it was measured.</p>
+  </section>
+
+  <section aria-labelledby="chart-a-title">
+    <h2 id="chart-a-title">The chosen week</h2>
+    <div class="stats" aria-live="polite">
+      <div class="stat"><span class="stat-label">Peak per home</span><strong><span id="stat-peak">–</span> <small>kW</small></strong></div>
+      <div class="stat"><span class="stat-label">Average per home</span><strong><span id="stat-avg">–</span> <small>kW</small></strong></div>
+      <div class="stat"><span class="stat-label">Group total peak</span><strong><span id="stat-total">–</span> <small>kW</small></strong></div>
+    </div>
+    <figure class="chart-card">
+      <canvas id="chart-a" role="img" aria-label="Average power per home through one week, from Monday to Sunday, with the group peak marked when clocks are real."></canvas>
+      <figcaption id="chart-a-caption">Average power per home in kW through Monday to Sunday, in half-hour steps.</figcaption>
+    </figure>
+  </section>
+
+  <section aria-labelledby="chart-b-title">
+    <h2 id="chart-b-title">Peak per home against group size</h2>
+    <figure class="chart-card">
+      <div class="legend" aria-label="Chart legend">
+        <span><i class="swatch real"></i>Real clocks</span>
+        <span><i class="swatch random"></i>Random clocks</span>
+        <span><i class="swatch band"></i>5–95% band</span>
+        <span><i class="swatch dot"></i>Current group</span>
+      </div>
+      <canvas id="chart-b" role="img" aria-label="Peak per home in kW against the number of homes on logarithmic axes. A dotted line shows the average load. Lines give the mean of 200 random groups, shaded bands give the 5 to 95 percent range, and a dot marks the current group." aria-busy="true"></canvas>
+      <figcaption>
+        Computed live in your browser with 200 random groups at each group size. <span id="curve-progress" role="status">Starting…</span><br>
+        This is one cold week; the full-year curve comes from the study.
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="panel" aria-labelledby="sizing-title">
+    <h2 id="sizing-title">Does a cable limit hold?</h2>
+    <div class="control-row">
+      <label for="limit">Line limit: <output id="limit-value" for="limit">100 kW</output></label>
+      <input type="range" id="limit" min="20" max="300" step="1" value="100" aria-describedby="sizing-hint">
+      <p id="sizing-hint" class="hint">Drag the line limit from 20 to 300 kW to test a cable or transformer.</p>
+    </div>
+    <p id="sizing-text" class="sizing-result" role="status">Calculating…</p>
+    <p class="hint" id="sizing-share-note">Share of 1000 random groups of <span id="sizing-n">100</span> homes whose week peak exceeds the limit, in this week's data <span id="sizing-mode">with real clocks</span>.</p>
+    <p class="hint" id="sizing-note" hidden>N = 500 is all homes, so the 1000 groups are identical.</p>
+  </section>
+
+  <section aria-labelledby="about-title">
+    <h2 id="about-title">What you are looking at</h2>
+    <p>Each curve in the first chart is average demand per home for the homes you chose. In the second chart, the peak per home is the group's total peak divided by the number of homes. With real clocks, homes share the evening: their peaks arrive together, so the curve stops falling as the group grows. With random clocks, each home's week is rotated by its own offset, so peaks rarely line up and the curve keeps falling towards the weekly average.</p>
+  </section>
+
+  <section aria-labelledby="full-year-title">
+    <h2 id="full-year-title">Full year, 3,676 homes</h2>
+    <div class="table-wrap">
+      <table>
+        <caption>Average yearly peak per home, in kW, over many random groups.</caption>
+        <thead>
+          <tr><th scope="col">Homes in group</th><th scope="col">Real clocks</th><th scope="col">Random clocks</th></tr>
+        </thead>
+        <tbody id="year-rows"><tr><td colspan="3">Loading results…</td></tr></tbody>
+      </table>
+    </div>
+    <p class="hint" id="year-note"></p>
+  </section>
+
+  <section aria-labelledby="links-title">
+    <h2 id="links-title">Source and links</h2>
+    <p class="links">
+      <a href="https://github.com/Kursat6155/household-peak-demand">Source code, Python package and the full-year study</a>
+      <a href="https://eigenarium.com/en/sim/central-limit/">See averaging at work</a>
+    </p>
+    <p>The linked simulation on Eigenarium, my free science site, averages independent samples. The homes here are not independent: they share the evening.</p>
+    <p class="data-note">Data: <a href="https://doi.org/10.4121/fbbe775b-48d8-469f-a39b-b64488bfd6fd">Low Carbon London smart meter data (refactored)</a>, S. Tindemans, 4TU.ResearchData, <a href="https://doi.org/10.4121/fbbe775b-48d8-469f-a39b-b64488bfd6fd">https://doi.org/10.4121/fbbe775b-48d8-469f-a39b-b64488bfd6fd</a>, CC BY 4.0, derived from UK Power Networks data. Changes made: one week, 500 homes, labels removed, converted to watts.</p>
+  </section>
+</main>
+<footer>Made by <a href="https://github.com/Kursat6155">Kürşat Deniz</a></footer>
+</body>
+</html>
