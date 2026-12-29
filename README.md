@@ -13,7 +13,7 @@ If every home kept its own habits but ran on its own random clock, that last fig
 
 ![Peak demand per home versus group size](docs/img/peak_per_home.png)
 
-### [Run it in your browser](https://kursat6155.github.io/household-peak-demand/)
+### [▶ Run the live simulation](https://kursat6155.github.io/household-peak-demand/)
 
 ## Why
 
