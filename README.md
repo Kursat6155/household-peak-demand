@@ -1,13 +1,15 @@
-# How many homes does it take to smooth a peak?
+# Household Peak Demand: How Many Homes Smooth an Electricity Peak
+
+A tested Python analysis of half-hourly London smart-meter data that measures how peak demand per home falls as homes share a connection.
+
+[![CI](https://github.com/Kursat6155/household-peak-demand/actions/workflows/ci.yml/badge.svg)](https://github.com/Kursat6155/household-peak-demand/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 
 About 50 homes do most of the work. Measured on 3,676 London homes over 2013, the yearly peak falls from 4.47 kW for a
 single home to 1.14 kW per home in a group of 50. All 3,676 homes together still need 0.97 kW each, because they share the same evenings.
 
 If every home kept its own habits but ran on its own random clock, that last figure would be 0.46 kW.
-
-[![CI](https://github.com/Kursat6155/household-peak-demand/actions/workflows/ci.yml/badge.svg)](https://github.com/Kursat6155/household-peak-demand/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 
 ![Peak demand per home versus group size](docs/img/peak_per_home.png)
 
@@ -170,10 +172,14 @@ written to `docs/img/`. The data file is not committed; `*.zip` and `data/` are 
 
 ## Related
 
-- [Central limit theorem](https://eigenarium.com/en/sim/central-limit/) on Eigenarium, my free simulation site: there the
-  samples are independent and the spread averages away. Homes share the evening, so part of it stays.
 - [power-systems-notebooks](https://github.com/Kursat6155/power-systems-notebooks): load flow, market prices and reliability from first principles.
 - [italy-load-forecasting](https://github.com/Kursat6155/italy-load-forecasting): day-ahead forecasting of a whole country's demand.
+
+## Related simulations
+
+- [Central Limit Theorem](https://eigenarium.com/en/sim/central-limit/): why averages of many independent quantities become smoother. Homes share the same evenings, so part of the peak stays.
+
+[Eigenarium](https://eigenarium.com/en/) is my free, open collection of interactive science simulations.
 
 ## Data licence and attribution
 
